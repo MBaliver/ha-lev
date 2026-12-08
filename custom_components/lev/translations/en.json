@@ -1,0 +1,111 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Pair a Lev",
+        "description": "Wake the Lev with its power button. When it shows a pairing code, type the code here.\n\nThe Lev finds your Wi-Fi and this Home Assistant through the `lev.txt` file on its storage (the drive it shows on a computer). See the documentation.",
+        "data": { "code": "Pairing code" },
+        "data_description": { "code": "The 6 digits on the Lev's screen." }
+      },
+      "pair": {
+        "title": "Pair {name}",
+        "description": "Type the 6-digit code shown on the Lev's screen.",
+        "data": { "code": "Pairing code" }
+      },
+      "reauth_confirm": {
+        "title": "Pair {name} again",
+        "description": "This Lev lost its key to Home Assistant (it was reset, or its storage was erased) and asks to pair again. Type the code on its screen. The old key stops working.",
+        "data": { "code": "Pairing code" }
+      }
+    },
+    "error": {
+      "code_not_found": "No Lev is showing that code right now. Check the digits, and that the Lev is awake and on Wi-Fi.",
+      "invalid_code": "That is not the code on the Lev's screen.",
+      "not_connected": "The Lev stopped asking to pair. Wake it up and try again.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Lev is already paired.",
+      "already_in_progress": "This Lev is already being paired.",
+      "reauth_successful": "Paired again. The Lev picks up its new key on its next check-in."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lev screen",
+        "description": "What the Lev shows. Changes apply on its next check-in; the Preview image shows the result right away.",
+        "data": {
+          "work_schedule": "Work hours",
+          "weather": "Weather",
+          "calendars": "Calendars",
+          "home_entities": "Home",
+          "lights": "Lights",
+          "people": "People",
+          "art_folder": "Art folder"
+        },
+        "data_description": {
+          "work_schedule": "A schedule helper. In Automatic mode the Lev shows the dashboard while it is on, and art otherwise.",
+          "weather": "Current conditions and the five-day forecast at the top of the dashboard.",
+          "calendars": "Upcoming events (next 30 days) at the bottom of the dashboard.",
+          "home_entities": "One tile each, with its icon, name and state.",
+          "lights": "One tile that counts how many of these are on.",
+          "people": "One tile with who is at home.",
+          "art_folder": "Folder inside Media › My media with the pictures for art mode."
+        }
+      }
+    },
+    "error": {
+      "invalid_folder": "Use a folder inside the media folder, like \"lev\"."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "Charging" },
+      "online": { "name": "Connection" }
+    },
+    "button": {
+      "next_art": { "name": "Next picture" }
+    },
+    "image": {
+      "screen": { "name": "Screen" },
+      "preview": { "name": "Preview" }
+    },
+    "number": {
+      "refresh_interval": { "name": "Check-in interval" },
+      "art_interval": { "name": "Picture interval" }
+    },
+    "select": {
+      "mode": {
+        "name": "Show",
+        "state": { "automatic": "Automatic", "dashboard": "Dashboard", "art": "Art" }
+      },
+      "art_rotation": {
+        "name": "Picture rotation",
+        "state": { "shuffle": "Shuffle", "fixed": "Fixed" }
+      },
+      "art_image": { "name": "Picture" },
+      "next_wake_action": {
+        "name": "On next check-in",
+        "state": {
+          "none": "Nothing",
+          "usb": "USB drive mode",
+          "adb": "Enable ADB",
+          "stock": "Open the original reader",
+          "reboot": "Restart"
+        }
+      }
+    },
+    "sensor": {
+      "battery": { "name": "Battery" },
+      "last_seen": { "name": "Last check-in" },
+      "next_wake": { "name": "Next check-in" },
+      "showing": {
+        "name": "Showing",
+        "state": { "dashboard": "Dashboard", "art": "Art" }
+      },
+      "wifi_signal": { "name": "Wi-Fi signal" }
+    }
+  }
+}

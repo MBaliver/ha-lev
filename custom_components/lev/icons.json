@@ -1,0 +1,44 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "online": { "default": "mdi:wifi-check", "state": { "off": "mdi:wifi-alert" } }
+    },
+    "button": { "next_art": { "default": "mdi:skip-next" } },
+    "image": {
+      "screen": { "default": "mdi:book-open-page-variant" },
+      "preview": { "default": "mdi:eye-outline" }
+    },
+    "number": {
+      "refresh_interval": { "default": "mdi:timer-refresh-outline" },
+      "art_interval": { "default": "mdi:timer-outline" }
+    },
+    "select": {
+      "mode": {
+        "default": "mdi:tablet",
+        "state": { "dashboard": "mdi:view-dashboard", "art": "mdi:image-frame" }
+      },
+      "art_rotation": {
+        "default": "mdi:shuffle-variant",
+        "state": { "fixed": "mdi:pin-outline" }
+      },
+      "art_image": { "default": "mdi:image-outline" },
+      "next_wake_action": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "usb": "mdi:usb",
+          "adb": "mdi:console",
+          "stock": "mdi:book-open-variant",
+          "reboot": "mdi:restart"
+        }
+      }
+    },
+    "sensor": {
+      "last_seen": { "default": "mdi:clock-check-outline" },
+      "next_wake": { "default": "mdi:alarm" },
+      "showing": {
+        "default": "mdi:image-frame",
+        "state": { "dashboard": "mdi:view-dashboard", "art": "mdi:image-frame" }
+      }
+    }
+  }
+}

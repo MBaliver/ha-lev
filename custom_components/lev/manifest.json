@@ -1,0 +1,15 @@
+{
+  "domain": "lev",
+  "name": "Lev e-ink frame",
+  "after_dependencies": ["calendar", "media_source", "schedule", "weather"],
+  "codeowners": ["@MBaliver"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "dhcp": [{ "hostname": "lev-*" }],
+  "documentation": "https://github.com/MBaliver/ha-lev",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/MBaliver/ha-lev/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

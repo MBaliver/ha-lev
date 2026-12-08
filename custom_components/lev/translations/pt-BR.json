@@ -1,0 +1,111 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Parear um Lev",
+        "description": "Acorde o Lev com o botão liga/desliga. Quando ele mostrar um código de pareamento, digite o código aqui.\n\nO Lev encontra o seu Wi-Fi e este Home Assistant pelo arquivo `lev.txt` na memória dele (o pendrive que aparece no computador). Veja a documentação.",
+        "data": { "code": "Código de pareamento" },
+        "data_description": { "code": "Os 6 dígitos na tela do Lev." }
+      },
+      "pair": {
+        "title": "Parear {name}",
+        "description": "Digite o código de 6 dígitos que aparece na tela do Lev.",
+        "data": { "code": "Código de pareamento" }
+      },
+      "reauth_confirm": {
+        "title": "Parear {name} de novo",
+        "description": "Este Lev perdeu a chave de acesso ao Home Assistant (foi resetado ou teve a memória apagada) e pediu para parear de novo. Digite o código da tela dele. A chave antiga deixa de funcionar.",
+        "data": { "code": "Código de pareamento" }
+      }
+    },
+    "error": {
+      "code_not_found": "Nenhum Lev está mostrando esse código agora. Confira os dígitos e se o Lev está acordado e no Wi-Fi.",
+      "invalid_code": "Esse não é o código da tela do Lev.",
+      "not_connected": "O Lev parou de pedir pareamento. Acorde-o e tente de novo.",
+      "unknown": "Erro inesperado."
+    },
+    "abort": {
+      "already_configured": "Este Lev já está pareado.",
+      "already_in_progress": "Este Lev já está sendo pareado.",
+      "reauth_successful": "Pareado de novo. O Lev pega a chave nova na próxima conexão."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tela do Lev",
+        "description": "O que o Lev mostra. As mudanças valem a partir da próxima conexão; a imagem Prévia mostra o resultado na hora.",
+        "data": {
+          "work_schedule": "Horário de trabalho",
+          "weather": "Clima",
+          "calendars": "Agendas",
+          "home_entities": "Casa",
+          "lights": "Luzes",
+          "people": "Pessoas",
+          "art_folder": "Pasta das artes"
+        },
+        "data_description": {
+          "work_schedule": "Um ajudante de agenda (schedule). No modo Automático, o Lev mostra o painel enquanto ele está ligado e arte no resto do tempo.",
+          "weather": "Condição atual e a previsão de cinco dias no topo do painel.",
+          "calendars": "Próximos eventos (30 dias) na parte de baixo do painel.",
+          "home_entities": "Um bloco para cada, com ícone, nome e estado.",
+          "lights": "Um bloco que conta quantas estão acesas.",
+          "people": "Um bloco com quem está em casa.",
+          "art_folder": "Pasta dentro de Mídia › Minha mídia com as imagens do modo arte."
+        }
+      }
+    },
+    "error": {
+      "invalid_folder": "Use uma pasta dentro da pasta de mídia, como \"lev\"."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "Carregando" },
+      "online": { "name": "Conexão" }
+    },
+    "button": {
+      "next_art": { "name": "Próxima imagem" }
+    },
+    "image": {
+      "screen": { "name": "Tela" },
+      "preview": { "name": "Prévia" }
+    },
+    "number": {
+      "refresh_interval": { "name": "Intervalo entre conexões" },
+      "art_interval": { "name": "Intervalo das imagens" }
+    },
+    "select": {
+      "mode": {
+        "name": "Mostrar",
+        "state": { "automatic": "Automático", "dashboard": "Painel", "art": "Arte" }
+      },
+      "art_rotation": {
+        "name": "Rotação das imagens",
+        "state": { "shuffle": "Aleatória", "fixed": "Fixa" }
+      },
+      "art_image": { "name": "Imagem" },
+      "next_wake_action": {
+        "name": "Na próxima conexão",
+        "state": {
+          "none": "Nada",
+          "usb": "Modo pendrive (USB)",
+          "adb": "Ativar ADB",
+          "stock": "Abrir o leitor original",
+          "reboot": "Reiniciar"
+        }
+      }
+    },
+    "sensor": {
+      "battery": { "name": "Bateria" },
+      "last_seen": { "name": "Última conexão" },
+      "next_wake": { "name": "Próxima conexão" },
+      "showing": {
+        "name": "Mostrando",
+        "state": { "dashboard": "Painel", "art": "Arte" }
+      },
+      "wifi_signal": { "name": "Sinal do Wi-Fi" }
+    }
+  }
+}
