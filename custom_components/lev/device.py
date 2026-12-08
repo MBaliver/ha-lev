@@ -414,13 +414,13 @@ class LevDevice:
 
     # ------------------------------------------------------------------ drawing
 
-    def _art_name(self) -> str | None:
+    def art_name(self) -> str | None:
         if self.state["art_image"] in self.images:
             return self.state["art_image"]
         return self.images[0] if self.images else None
 
     async def _async_image(self, kind: str, width: int, height: int) -> Image.Image:
-        if kind == KIND_ART and (name := self._art_name()):
+        if kind == KIND_ART and (name := self.art_name()):
             path = str(self.art_dir / name)
             return await self.hass.async_add_executor_job(render_art, path, width, height)
         data = await async_today_data(self.hass, dict(self.entry.options), self.state["battery"])
@@ -429,7 +429,7 @@ class LevDevice:
     async def _async_frame(self, kind: str) -> Frame:
         width, height, fmt, rotate = self._geometry()
         art_key: tuple | None = None
-        if kind == KIND_ART and (name := self._art_name()):
+        if kind == KIND_ART and (name := self.art_name()):
             path = self.art_dir / name
             mtime = await self.hass.async_add_executor_job(lambda: path.stat().st_mtime_ns)
             art_key = (str(path), mtime, width, height, fmt, rotate)
@@ -466,7 +466,7 @@ class LevDevice:
     async def async_preview_png(self) -> bytes:
         """What the Lev would show if it woke now (no side effects)."""
         kind = self.current_kind()
-        key = (kind, self._art_name(), self.state["width"], self.state["height"])
+        key = (kind, self.art_name(), self.state["width"], self.state["height"])
         if self._preview and self._preview[1] == key and time.monotonic() - self._preview[0] < PREVIEW_TTL:
             return self._preview[2]
         image = await self._async_image(kind, self.state["width"], self.state["height"])

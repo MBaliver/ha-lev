@@ -66,8 +66,7 @@ class LevArtImageSelect(LevEntity, SelectEntity):
     @property
     def current_option(self) -> str | None:
         """Picture in use."""
-        current = self.device.state["art_image"]
-        return current if current in self.device.images else None
+        return self.device.art_name()
 
     async def async_select_option(self, option: str) -> None:
         """Show this picture from the next wake on."""
