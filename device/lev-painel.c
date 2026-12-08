@@ -38,7 +38,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VERSION "0.1.0"
+#define VERSION "0.1.1"
 
 #define CONF_FILE "/mnt/fat/lev.txt"
 #define DATA_DIR "/mnt/fat/lev"
@@ -413,18 +413,52 @@ static int charging(void)
     return read_file("/sys/class/power_supply/battery/status", s, sizeof s) > 0 && !strcmp(s, "Charging");
 }
 
+/* Signal in dBm, 0 when unknown: the Realtek driver's own file, then wpa_supplicant,
+ * then the wireless extensions (a percentage on this driver), then /proc/net/wireless. */
 static int rssi(void)
 {
-    FILE *f = fopen("/proc/net/wireless", "r");
-    if (!f) return 0;
     char line[256];
     int level = 0;
+    /* The Realtek driver keeps the real RSSI here ("rssi:-45"). */
+    FILE *p = fopen("/proc/net/rtl8188eu/wlan0/rx_signal", "r");
+    if (p) {
+        while (fgets(line, sizeof line, p))
+            if (!strncmp(line, "rssi:", 5)) level = atoi(line + 5);
+        fclose(p);
+    }
+    if (level < 0 && level > -120) return level;
+    level = 0;
+    p = popen("wpa_cli -p /var/run/wpa_supplicant -i wlan0 signal_poll 2>/dev/null", "r");
+    if (p) {
+        while (fgets(line, sizeof line, p))
+            if (!strncmp(line, "RSSI=", 5)) level = atoi(line + 5);
+        pclose(p);
+    }
+    if (level < 0 && level > -120) return level;
+    level = 0;
+    p = popen("iwconfig wlan0 2>/dev/null", "r");
+    if (p) {
+        while (fgets(line, sizeof line, p)) {
+            char *q = strstr(line, "Signal level=");
+            if (!q) continue;
+            q += 13;
+            int v = atoi(q);
+            if (strstr(q, "dBm")) level = v;
+            else if (strchr(q, '/') && v > 0) level = v / 2 - 100; /* x/100 quality, rough dBm */
+        }
+        pclose(p);
+    }
+    if (level < 0 && level > -120) return level;
+    FILE *f = fopen("/proc/net/wireless", "r");
+    if (!f) return 0;
+    level = 0;
     while (fgets(line, sizeof line, f)) {
         float q, l;
         if (strstr(line, "wlan0:") && sscanf(strchr(line, ':') + 1, "%*s %f %f", &q, &l) == 2) level = (int)l;
     }
     fclose(f);
-    return level > 0 ? level - 256 : level;
+    if (level > 0) level -= 256;
+    return level < 0 && level > -120 ? level : 0;
 }
 
 /* Power button held right now? (escape hatch to USB mode) */
@@ -566,11 +600,13 @@ static int pair(void)
 /* One check-in. Returns seconds to sleep, or -1 to pair, or -2 when a mode was requested. */
 static int check_in(int *last_sleep)
 {
-    char body[512];
+    char body[512], sig[8] = "null";
+    int r = rssi();
+    if (r) snprintf(sig, sizeof sig, "%d", r);
     snprintf(body, sizeof body,
-             "{\"battery\":%d,\"charging\":%s,\"rssi\":%d,\"version\":\"" VERSION
+             "{\"battery\":%d,\"charging\":%s,\"rssi\":%s,\"version\":\"" VERSION
              "\",\"width\":758,\"height\":1024,\"format\":\"gray8\",\"rotate\":%d}",
-             battery(), charging() ? "true" : "false", rssi(), read_int(DATA_DIR "/rotate", 270));
+             battery(), charging() ? "true" : "false", sig, read_int(DATA_DIR "/rotate", 270));
     char *resp;
     int st = http("POST", "/api/lev/wake", body, &resp, NULL);
     if (st == 401) {
