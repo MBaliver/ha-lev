@@ -1,0 +1,57 @@
+#!/bin/sh
+# Lev shim, v3 (lev-painel). Installed as /mnt/app/boordr; ebrmain runs it instead of
+# the stock reader, which stays as /mnt/app/boordr.stock.
+#
+# - /mnt/fat/lev/.disabled (create it over USB) => stock reader.
+# - lev-painel exits 0 after writing usb/adb/stock/reboot to /tmp/lev-mode; this
+#   shim does it and, for usb/adb, starts the frame again when the cable comes out.
+# - Two failures in a row within 2 minutes => stock reader, until .disabled is removed.
+LEV=/mnt/fat/lev
+BIN=$LEV/lev-painel
+STOCK=/mnt/app/boordr.stock
+MODE=/tmp/lev-mode
+
+mount_fat() { grep -q ' /mnt/fat ' /proc/mounts 2>/dev/null || mount /mnt/fat >/dev/null 2>&1; }
+cable() { [ "$(cat /sys/class/power_supply/usb/online 2>/dev/null)" = 1 ]; }
+
+external_mode() {   # $1 = usb | adb
+    cd /
+    sync
+    if [ "$1" = usb ]; then
+        # Never export the partition while it is mounted: both sides writing corrupts the FAT.
+        umount /mnt/fat >/dev/null 2>&1 || { sleep 2; umount /mnt/fat >/dev/null 2>&1; } || return 1
+        /etc/init.d/mass_storage.sh start
+    else
+        /etc/init.d/adb.sh start
+    fi
+    t=0
+    while ! cable; do sleep 1; t=$((t + 1)); [ "$t" -ge 300 ] && break; done
+    while cable; do sleep 2; done
+    if [ "$1" = usb ]; then /etc/init.d/mass_storage.sh stop; else /etc/init.d/adb.sh stop; fi
+    sync
+}
+
+mount_fat
+while :; do
+    [ -x "$BIN" ] && [ ! -e "$LEV/.disabled" ] || exec "$STOCK" "$@"
+    rm -f "$MODE"
+    T0=$(cut -d. -f1 /proc/uptime)
+    "$BIN"
+    rc=$?
+    T1=$(cut -d. -f1 /proc/uptime)
+    m=$(cat "$MODE" 2>/dev/null)
+    rm -f "$MODE"
+    case "$m" in
+        usb|adb) external_mode "$m"; mount_fat; continue ;;
+        stock)   : >"$LEV/.disabled"; sync; exec "$STOCK" "$@" ;;
+        reboot)  sync; reboot; sleep 30 ;;
+    esac
+    if [ "$rc" -ne 0 ] && [ $((T1 - T0)) -lt 120 ]; then
+        n=$(( $(cat "$LEV/.fails" 2>/dev/null || echo 0) + 1 ))
+        echo "$n" >"$LEV/.fails"
+        [ "$n" -ge 2 ] && { : >"$LEV/.disabled"; rm -f "$LEV/.fails"; sync; exec "$STOCK" "$@"; }
+    else
+        rm -f "$LEV/.fails"
+    fi
+    sleep 5
+done

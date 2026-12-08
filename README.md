@@ -54,7 +54,7 @@ The screen follows Home Assistant's language (English or Portuguese).
 
 ## The Lev side
 
-The firmware for the Lev lives in [`device/`](device/) (work in progress). It
+The firmware for the Lev lives in [`device/`](device/): build it with `device/build.sh`, copy `lev-painel` and `wifi.sh` to `/mnt/fat/lev/`, write `/mnt/fat/lev.txt` (`ssid=`, `psk=`, `ha=http://<ip>:8123`) and install `device/boordr` as `/mnt/app/boordr` (keep the original). It
 replaces the Lev's reader app with a small program that wakes, talks to Home
 Assistant, updates the panel and goes back to sleep. The conversation is
 documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
